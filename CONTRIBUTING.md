@@ -40,7 +40,7 @@ $ chmod +x g2h
 What you need:
 
 - **Python 3.9+** for the client and the test suite. The CI matrix runs
-  Python 3.9 and 3.12 on Linux, macOS and Windows. The `g2h` client suite
+  Python 3.9 and 3.12 on Linux and Windows. The `g2h` client suite
   (`tests/test_g2h.py`) is POSIX-only by design (it asserts 0600/0700 file
   modes and uses symlinks) and skips as a whole module on Windows; the
   Windows-relevant coverage is `tests/test_runalerts_sender.py`, which gates
