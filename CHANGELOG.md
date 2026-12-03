@@ -55,6 +55,17 @@ Security and CI:
   security updates are never delayed by a cooldown). The monthly
   schedule, the pip exclude-paths and the hash-lock re-audit process
   are unchanged.
+- `.github/workflows/ci.yml`: the test matrix no longer includes the two
+  `macos-latest` legs (Python 3.9 and 3.12); the Linux and Windows legs
+  are unchanged. The legs are removed for now so CI no longer uses
+  macOS hosted runners, which would be the costliest legs on a private
+  repository or on larger runners; the removed legs themselves were
+  standard runners in this public repository, where standard hosted
+  runners are free. The removal is not a permanent product decision
+  (the legs can be restored later if wanted). macOS remains a
+  supported platform (the README support note, the runalerts launchd
+  recipe and the pyproject classifier are unchanged); CI just no
+  longer exercises it.
 - `.github/workflows/scorecard.yml`: the two `ossf/scorecard-action`
   pins are temporarily downgraded to v2.5.0
   (`fa7117db83c52d787ae5a89f350999701505d78e`) because the v2.6.0 GHCR

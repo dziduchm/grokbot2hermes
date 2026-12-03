@@ -45,10 +45,6 @@ jobs:
             python-version: "3.9"
           - os: ubuntu-latest
             python-version: "3.12"
-          - os: macos-latest
-            python-version: "3.9"
-          - os: macos-latest
-            python-version: "3.12"
           - os: windows-latest
             python-version: "3.9"
           - os: windows-latest

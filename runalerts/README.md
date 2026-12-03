@@ -378,8 +378,8 @@ binary is `$env:HERMES_BIN` when set, else `hermes.exe` resolved with
 `Get-Command -CommandType Application`: a bare `hermes` can resolve to a
 non-exe launcher script on Windows, so point `HERMES_BIN` at an .exe file
 when in doubt. Tests for the port are `tests/test_set_wait_timeout_ps1.py`
-(skipped when no PowerShell interpreter is found; CI runs them on ubuntu,
-macos and windows, where the windows legs execute the suite once per
+(skipped when no PowerShell interpreter is found; CI runs them on ubuntu
+and windows, where the windows legs execute the suite once per
 discovered interpreter: pwsh 7 AND powershell.exe 5.1 when both are
 installed).
 
