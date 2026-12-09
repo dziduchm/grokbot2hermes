@@ -5,6 +5,70 @@ releases to package indexes; versions track the documented contracts).
 
 ## Unreleased
 
+Hermes kit:
+
+- `hermes-kit/v1.0.0/`: the G2C run-alerts kit updated onto the pinned
+  Hermes v1.0.0 base (`2e0157dd930...`, tree verified through a
+  `git apply --3way` + `git write-tree` identity check against the port
+  tree `494507a5...`; fix round 1 genericised the operator-machine
+  literals and the tree pin moved from `79edafb8d145...` to
+  `8e6c11557bc2...`; fix round 2 scrubbed the remaining operator literals
+  - a personal first name in the emitter module docstring, the old
+  fixture-home label, and one kit-added ftp fixture domain - moving the
+  pin to `494507a5...`; fix round 3 moved no kit bytes - branch mechanics
+  (unittest skip guards) and kit README notes only; fix round 4 scrubbed
+  the remaining review-identity tags from the ported test docstrings
+  ("review finding PN" wording) and renamed the test-only profile
+  examples to neutral alpha/beta/gamma, moving the port head/tree to
+  `c1939e45b003...` / `21913553a070...`, regenerating the patch
+  (sha256 `36afbfead35d...`) and making the check script's shipped
+  defaults neutral placeholders (default profile list `alpha,beta,gamma`,
+  default ledger `$HOME/.g2c/alerts.jsonl`) that the operator overrides
+  at proof time; the unittests prove the emitter line still matches with
+  the overrides in place).
+  One squashed
+  19-file patch (14 modified, 5 added; sha256 recorded beside it), the
+  v1.0.0 check script
+  (`check-g2c-run-alerts-v1.0.0.sh`: tree-identity pin + clean tracked
+  tree, all v0.23.2 structural + behavioral greps, the v1.0.0 store-edge
+  and digest-guard wiring proofs, the routes.py CALL-order
+  refusal-before-limiter check inside the route body, and
+  the same fail-closed `G2C_PRE_RESTART_LINES` runtime contract as the
+  accepted v0.23.2 round-4 script) and the kit README (base/source pins,
+  the 8 conflict regions and their resolutions, the v1.0.0 repoints, the
+  port/proof/pristine test-parity evidence, and the privacy genericisation
+  record).
+- `hermes-kit/v0.23.2/`: reference copy of the previously accepted kit for
+  the v0.23.2 base (patch + check script genericised in fix round 1 and
+  scrubbed in fix round 2; fix round 4 scrubbed the remaining
+  review-identity tags and renamed the test-only profile examples to
+  neutral alpha/beta/gamma, moving the apply tree to
+  `47168b6fa01f...` and re-pinning the check script - the original
+  operator-machine sha256s, the round-1 genericised ones and the round-2
+  scrubbed ones are recorded alongside the shipped round-4 scrubbed
+  ones; the copies are stated to be references, never byte-identical; and
+  the check script's tree pin is the tree the shipped scrubbed patch
+  produces on the v0.23.2 base).
+  The v1.0.0 kit derives its
+  check-script contract directly from this copy's fix rounds 1-4.
+- `tests/test_check_g2c_run_alerts_v100.py`: stdlib-unittest coverage for
+  the v1.0.0 check script, driving the real bash script against throwaway
+  fixture trees: static pass/fail, the ordering check (good stub,
+  def-identical but call-swapped bad stub), the 40-hex tree override guard
+  including a valid tree that differs from the pin, non-git root, dirty
+  tracked tree, a write-nothing snapshot assertion and the full fail-closed
+  `G2C_PRE_RESTART_LINES` matrix
+  (bad shapes never scan the log), plus the after-pre pass, the at-pre
+  miss, the missing-log refusal and the env-line overrides; fix round 2
+  added the argument-misorder usage checks and the route-body-search bound
+  at the next column-0 def; fix round 3 added the same class-level
+  bash/Windows skip guards `tests/test_set_wait_timeout.py` uses so the
+  windows CI legs skip the suite instead of spawning a bare `bash`; fix
+  round 4 updated the suite's literal mirrors to the neutral
+  alpha/beta/gamma profile names so the runtime override cases prove the
+  check script's neutral shipped defaults are overridable:
+  18 cases.
+
 Security and CI:
 
 - CodeQL `py/overly-permissive-file`: all nine open alerts on main point
@@ -210,7 +274,7 @@ Changed:
 - Documentation placeholders: the runalerts README and the launchd plist
   template carry no personal tailscale host or absolute owner path any more:
   the tailscale example value became the generic `https://<host>.<tailnet>.ts.net`
-  placeholder, and every `/Users/<name>/...` example became `~/...` or a
+  placeholder, and every account-home example became `~/...` or a
   generic placeholder.
 - The sender's POSIX default webhook path is home-relative:
   `default_webhook_path()` resolves

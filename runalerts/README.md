@@ -66,6 +66,14 @@ Safety rails (built in, none are configurable):
 
 ## Step 1: configure the gateway side (on the machine that runs the gateway)
 
+Where the emitter comes from: the emitting side is patched INTO the Hermes
+checkout, it is not part of this repo. For Hermes v1.0.0 apply
+`hermes-kit/v1.0.0/patch-g2c-onto-v1.0.0.patch` (see the kit README for the
+base pin, the conflict notes and the post-apply
+`check-g2c-run-alerts-v1.0.0.sh` verification); for the v0.23.2-era base
+the reference kit is `hermes-kit/v0.23.2/`. The rest of this step assumes
+the emitter is already in the gateway tree and only configures it.
+
 The production gate is a `webapp.run_alerts` block in the gateway's `config.yaml`
 (the same file `webapp.public_url` comes from; the emitter reads it with the
 gateway's own in-process config loader, so the managed overlay and `${ENV}`

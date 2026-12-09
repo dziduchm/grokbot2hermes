@@ -345,6 +345,14 @@ repository's GitHub Actions on every change; see SECURITY.md, section
 
 ## Version support and provenance
 
+Gateway-side emitter: the run-approvals page + run-alerts emitter this
+repo's sender consumes are not part of the client; they ship inside the
+patched Hermes tree. For Hermes v1.0.0 the emitter source is
+`hermes-kit/v1.0.0/` (one squashed 19-file patch verified against the
+pinned v1.0.0 base, plus the check script and its tests); for the
+v0.23.2-era base the reference kit is `hermes-kit/v0.23.2/`. Both carry
+the post-apply check scripts that refuse a drifted tree.
+
 Developed against the Hermes Agent v0.22.7 Runs API as documented in the
 upstream api server documentation; every HTTP contract was verified
 against that documentation before implementation. Contracts that the
