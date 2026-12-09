@@ -15,9 +15,10 @@ read-only; see "Test evidence" below).
 - Kit source: `d67bb61c8fea50f46b92978688fc4824c05b2ec0` (the old kit's
   port branch, `v0.23.2` `ae2a81ccc00e9b7c06301523e5bb09608397149c` plus the
   squashed G2C kit; merge base with v1.0.0 is again `ae2a81cc`).
-- Port head: `c1939e45b0032f449b2a18ee194f66f0df4474b5` (the merge plus the
-  round-1 fix commit, amended in fix rounds 2 and 4), port tree
-  `21913553a070f39fb71374dc32cfffa174869575` - the tree this kit's check
+- Port head: `ca257a2043336185d589c1251c3b0a5ed4fe1007` (the merge plus the
+  round-1 fix commit, amended in fix rounds 2 and 4, plus the follow-up
+  commit "fix(port): drop unused noqa E501"), port tree
+  `5af6ead83fe4ed76904c5c636a957c26494ea2c9` - the tree this kit's check
   script and patch pin. Fix round 1 (2026-12-09, review round 1) genericised
   the three operator-machine test-source literals (see "Known notes"),
   made the emitter's config read fail closed, and added the non-ASCII
@@ -28,28 +29,36 @@ read-only; see "Test evidence" below).
   (2026-12-09, review round 4) neutralised the remaining review-identity
   docstring tags into "review finding PN" wording and renamed the
   test-only profile examples to neutral alpha/beta/gamma; head/tree
-  re-pinned again.
+  re-pinned again. Kit follow-up (2026-12-09): the port's one unused
+  `# noqa: E501` directive was dropped from `run_alerts_emitter.py` (the
+  project ruff config enables `RUF100` and does not select `E501`, so the
+  directive was unused and flagged), and the check script now trims blank
+  padding (space and tab) from `G2C_PRE_RESTART_LINES` before validating
+  it; head/tree re-pinned.
 
 ## Contents
 
 - `patch-g2c-onto-v1.0.0.patch`: ONE squashed binary-safe diff
-  (`git diff --binary 2e0157dd930 c1939e45b003`), 19 files (14 modified,
+  (`git diff --binary 2e0157dd930 ca257a204333`), 19 files (14 modified,
   5 added), 5991 lines. sha256:
-  `36afbfead35dd0e2f709cc506914fe5c77b7ba82577be34244f3f6fb58e201aa`
-  (fix round 4 hash, after the review-name scrub; the chain of earlier
-  hashes: round-1 `1ad56d87da49aaedcff98453c1af165793f7ab5f99bd40f81f8dfd2a2fff8910`,
+  `f443509c99439f1917da20274e38fb140abb687766a5813ff3c0139148cf2e3a`
+  (the noqa-drop follow-up hash; the chain of earlier hashes: fix round 4
+  `36afbfead35dd0e2f709cc506914fe5c77b7ba82577be34244f3f6fb58e201aa`,
+  round-1 `1ad56d87da49aaedcff98453c1af165793f7ab5f99bd40f81f8dfd2a2fff8910`,
   then round 2's operator-literal scrub
   `98c88c04864acebd7983b1566bdc84ac026981bcb4ae266b44c4f0140b6e7661` and
   the kit-added ftp fixture domain genericisation
   `a755678e2c11e4663313255eaae1688e98f0425c63d766a06e4ad6e0f2e4c532`).
   The sidecar carries bare file names: verify from INSIDE this directory
   with `shasum -a 256 -c patch-g2c-onto-v1.0.0.patch.sha256`. Verified
-  after generation (re-done in fix round 2): `git apply --check` AND
+  after generation (re-done in fix round 2 and in the follow-up):
+  `git apply --check` AND
   `git apply --3way --check` both exit 0 on a fresh pristine detached
   worktree at the base, with every modified file reported "Applied patch
   to ... cleanly"; applying it there stages all 19 paths and
   `git write-tree` reproduces tree
-  `21913553a070f39fb71374dc32cfffa174869575` exactly (the pinned tree). It
+  `5af6ead83fe4ed76904c5c636a957c26494ea2c9` exactly (the pinned
+  tree). It
   is NOT expected to apply cleanly onto any other base - that is the point
   of the kit. One benign `git apply` note: a hunk in
   `tests/hermes_cli/test_dashboard_auth_password_login.py` ends with a
@@ -57,7 +66,7 @@ read-only; see "Test evidence" below).
 - `check-g2c-run-alerts-v1.0.0.sh`: read-only post-apply tree check,
   static by default, `--runtime` for the post-restart emitter-line proof.
   Tree identity pin: `git -C "$root" rev-parse HEAD^{tree}` must equal
-  `21913553a070f39fb71374dc32cfffa174869575`. On top of the identity pin it
+  `5af6ead83fe4ed76904c5c636a957c26494ea2c9`. On top of the identity pin it
   requires a clean tracked working tree (`git status --porcelain
   --untracked-files=no` empty: an editable install executes the working
   tree, so tracked drift must fail closed), keeps the structural greps of
@@ -85,11 +94,17 @@ read-only; see "Test evidence" below).
   clean-tree, 4 file-presence, 20 marker greps, the route-body ordering
   check and 2 marker-free sweeps. Runtime mode is fail closed exactly like
   the v0.23.2 round-4 script: `G2C_PRE_RESTART_LINES` must be a positive
-  integer of at most 15 characters - unset, empty, non-integer, zero,
-  negative, any leading-zero form (`00`, `012`, `08`) or any value of
-  16+ characters makes it exit non-zero WITHOUT scanning the log (whole-log
+  integer of at most 15 characters after the value is trimmed of leading
+  and trailing blanks (space and tab only: macOS `wc -l` pads its count
+  with leading spaces, which previously failed the check; capture with
+  `count=$(wc -l < file | tr -d ' ')` or pass the padded output - the
+  script trims it). Unset, empty or blank-only, non-integer, zero,
+  negative, interior whitespace, any leading-zero form (`00`, `012`, `08`)
+  or any value of 16+ characters makes it exit non-zero WITHOUT scanning
+  the log (whole-log
   false pass, octal misread, $(( )) error and bash 3.2 64-bit wraparound
-  are all eliminated; max accepted `999999999999999`).
+  are all eliminated; max accepted `999999999999999`), and the FAIL line
+  always reports the original (untrimmed) value.
   `G2C_EXPECTED_TREE` is a documented override STRICTLY for fake-tree unit
   tests (this repo's `tests/test_check_g2c_run_alerts_v100.py`); leave it
   unset in production use. The script carries no absolute user paths: the
@@ -116,9 +131,13 @@ read-only; see "Test evidence" below).
   excluded because `git status` legitimately refreshes its own index) and
   the full fail-closed `G2C_PRE_RESTART_LINES` matrix plus the
   line-after-pre pass, the line-at-pre miss, the missing-log refusal and
-  the env-line overrides (18 unittest cases, no pytest-only features; fix
+  the env-line overrides (21 unittest cases, no pytest-only features; fix
   round 2 added the two argument-misorder usage tests and the
-  route-body-search bound test).
+  route-body-search bound test; the follow-up added the blank-padded-count
+  matrix: space-tab padded values pass the validation and scan beyond the
+  trimmed count, while interior whitespace, blank-only and blank-padded
+  zero / leading-zero / 16+ digit values still refuse without scanning,
+  mirroring the macOS `wc -l` padding).
 
 ## The 19 files
 
@@ -195,7 +214,11 @@ Same shape as the v0.23.2 plan: back up the checkout, branch at the pinned
 base, apply with `git apply --3way`, add the 19 explicit paths, commit
 single, run the check script (static), then after the next gateway restart
 run it in `--runtime` mode with `G2C_PRE_RESTART_LINES` set to the
-agent.log line count captured BEFORE the restart. On any conflict: stop,
+agent.log line count captured BEFORE the restart (macOS `wc -l` pads the
+count with leading spaces: capture it as
+`count=$(wc -l < $HOME/.hermes/logs/agent.log | tr -d ' ')` or pass the
+padded output - the script trims it and any FAIL line reports the
+original value). On any conflict: stop,
 `git reset --hard 2e0157dd930...` on the branch, `git clean -f --` any of
 the 5 new patch paths left untracked, confirm `git status --porcelain`
 empty, and re-plan. Do NOT force-apply onto a moved base: regenerate the
@@ -250,10 +273,16 @@ pytest tmp dirs.
 - Check script: static PASS (exit 0) on the proof tree AND on the port
   tree with the real pinned tree (no env override); `git write-tree` on the
   freshly applied proof tree equals the pin
-  `21913553a070f39fb71374dc32cfffa174869575`; sidecar sha256 equality
+  `5af6ead83fe4ed76904c5c636a957c26494ea2c9`; sidecar sha256 equality
   verified with `shasum -a 256 -c` run from inside each kit directory
-  (the sidecars carry bare file names). 18/18 unittest cases green in this
-  repo (`python3 -m unittest tests.test_check_g2c_run_alerts_v100`).
+  (the sidecars carry bare file names). 21/21 unittest cases green in this
+  repo (`python3 -m unittest tests.test_check_g2c_run_alerts_v100`),
+  including the blank-padded-count matrix (padded space/tab values pass
+  and scan beyond the trimmed count; interior whitespace, blank-only and
+  blank-padded zero / leading-zero / 16+ digit values refuse without
+  scanning, and the FAIL line reports the original value). The follow-up
+  re-ran the full proof set on the new bytes (the `kitfix-*` logs in
+  `scratch-proof/`).
 - Full log set + counts: run-folder `scratch-proof/` (`fix4-*` logs for
   fix round 4, `fix3-*` logs for fix round 3, `fix2-*` logs for fix round 2,
   round-0

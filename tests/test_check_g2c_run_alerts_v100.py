@@ -306,8 +306,12 @@ class CheckScriptTestCase(unittest.TestCase):
 
     # --- runtime mode: fail-closed G2C_PRE_RESTART_LINES matrix -----------
 
+    # Original " 5" / "5 " entries moved to the padded-count tests below:
+    # blank padding (space and tab) is now trimmed before the validation,
+    # by design; blank-only, interior-whitespace and blank-padded refusal
+    # shapes are covered there too.
     BAD_PRE_VALUES = ["", "abc", "-1", "0", "00", "012", "08", "9" * 16,
-                      "18446744073709551616", "1.5", " 5", "5 "]
+                      "18446744073709551616", "1.5"]
 
     def test_runtime_matrix_fails_closed_without_scanning(self):
         self.write_agent_log()  # a log with the expected line: a whole-log
@@ -337,6 +341,66 @@ class CheckScriptTestCase(unittest.TestCase):
         result = self.run_script(["--runtime"], {"G2C_PRE_RESTART_LINES": "6"})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("MISSING: exact emitter line", result.stdout)
+
+    # --- runtime mode: blank-padded counts (macOS wc -l output) -----------
+
+    PADDED_PRE_OK = ["     5", "5   ", "\t5", "5\t", " \t 5 \t ", " " * 12 + "5"]
+
+    def test_runtime_padded_count_passes_and_scans_beyond_trimmed(self):
+        # Blank-padded counts (spaces and tabs, both sides) must validate
+        # and scan only the lines after the TRIMMED count (the fixture log
+        # holds 5 filler lines plus the emitter line: count 5 starts the
+        # scan AT the emitter line).
+        self.write_agent_log()
+        for padded in self.PADDED_PRE_OK:
+            with self.subTest(pre=padded):
+                result = self.run_script(["--runtime"],
+                                         {"G2C_PRE_RESTART_LINES": padded})
+                self.assertEqual(
+                    result.returncode, 0,
+                    "padded value %r must pass after trimming (stdout=%r)"
+                    % (padded, result.stdout),
+                )
+                self.assertIn("OK: exact emitter line", result.stdout)
+                self.assertIn("(lines beyond 5)", result.stdout)
+
+    PADDED_PRE_BAD = ["68 52", "", "   ", "\t\t", " \t\t\t ", "  0", "  012",
+                      " 1234567890123456 ", " 68 52 "]
+
+    def test_runtime_padded_count_still_refuses_fail_closed(self):
+        # Interior whitespace, blank-only values and blank-padded zero /
+        # leading-zero / 16+ digit values must still refuse WITHOUT scanning
+        # the log, and the FAIL line must report the ORIGINAL (untrimmed)
+        # value.
+        self.write_agent_log()
+        for padded in self.PADDED_PRE_BAD:
+            with self.subTest(pre=padded):
+                result = self.run_script(["--runtime"],
+                                         {"G2C_PRE_RESTART_LINES": padded})
+                self.assertNotEqual(
+                    result.returncode, 0,
+                    "padded value %r must refuse (stdout=%r)"
+                    % (padded, result.stdout),
+                )
+                self.assertIn("NOT scanning the log (fail closed)",
+                              result.stdout)
+                self.assertNotIn("OK: exact emitter line", result.stdout)
+                expected_echo = ("got: <unset>" if padded == ""
+                                 else "got: %s;" % padded)
+                self.assertIn(expected_echo, result.stdout)
+
+    def test_runtime_padded_count_ignores_line_at_or_before_pre(self):
+        # The scan offset comes from the TRIMMED count: with the emitter
+        # line sitting at log line 6, a blank-padded count of 6 must still
+        # MISS it (the scan begins beyond line 6).
+        line = agent_log_line(DEFAULT_PROFILES, DEFAULT_INTERVAL,
+                              self.default_ledger()) + "\n"
+        self.write_agent_log(content=line)  # the line is log line 6
+        result = self.run_script(["--runtime"],
+                                 {"G2C_PRE_RESTART_LINES": "    6 "})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("MISSING: exact emitter line", result.stdout)
+        self.assertIn("(lines beyond 6)", result.stdout)
 
     def test_runtime_missing_log_fails(self):
         result = self.run_script(["--runtime"], {"G2C_PRE_RESTART_LINES": "5"})
