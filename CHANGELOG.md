@@ -3,74 +3,30 @@
 Format: Keep a Changelog, adapted (this project does not make versioned
 releases to package indexes; versions track the documented contracts).
 
-## Unreleased
+## v0.2.0 - 2026-12-09
 
 Hermes kit:
 
-- `hermes-kit/v1.0.0/`: the G2C run-alerts kit updated onto the pinned
-  Hermes v1.0.0 base (`2e0157dd930...`, tree verified through a
-  `git apply --3way` + `git write-tree` identity check against the port
-  tree `494507a5...`; fix round 1 genericised the operator-machine
-  literals and the tree pin moved from `79edafb8d145...` to
-  `8e6c11557bc2...`; fix round 2 scrubbed the remaining operator literals
-  - a personal first name in the emitter module docstring, the old
-  fixture-home label, and one kit-added ftp fixture domain - moving the
-  pin to `494507a5...`; fix round 3 moved no kit bytes - branch mechanics
-  (unittest skip guards) and kit README notes only; fix round 4 scrubbed
-  the remaining review-identity tags from the ported test docstrings
-  ("review finding PN" wording) and renamed the test-only profile
-  examples to neutral alpha/beta/gamma, moving the port head/tree to
-  `c1939e45b003...` / `21913553a070...`, regenerating the patch
-  (sha256 `36afbfead35d...`) and making the check script's shipped
-  defaults neutral placeholders (default profile list `alpha,beta,gamma`,
-  default ledger `$HOME/.g2c/alerts.jsonl`) that the operator overrides
-  at proof time; the unittests prove the emitter line still matches with
-  the overrides in place).
-  One squashed
-  19-file patch (14 modified, 5 added; sha256 recorded beside it), the
-  v1.0.0 check script
-  (`check-g2c-run-alerts-v1.0.0.sh`: tree-identity pin + clean tracked
-  tree, all v0.23.2 structural + behavioral greps, the v1.0.0 store-edge
-  and digest-guard wiring proofs, the routes.py CALL-order
-  refusal-before-limiter check inside the route body, and
-  the same fail-closed `G2C_PRE_RESTART_LINES` runtime contract as the
-  accepted v0.23.2 round-4 script) and the kit README (base/source pins,
-  the 8 conflict regions and their resolutions, the v1.0.0 repoints, the
-  port/proof/pristine test-parity evidence, and the privacy genericisation
-  record).
-- `hermes-kit/v0.23.2/`: reference copy of the previously accepted kit for
-  the v0.23.2 base (patch + check script genericised in fix round 1 and
-  scrubbed in fix round 2; fix round 4 scrubbed the remaining
-  review-identity tags and renamed the test-only profile examples to
-  neutral alpha/beta/gamma, moving the apply tree to
-  `47168b6fa01f...` and re-pinning the check script - the original
-  operator-machine sha256s, the round-1 genericised ones and the round-2
-  scrubbed ones are recorded alongside the shipped round-4 scrubbed
-  ones; the copies are stated to be references, never byte-identical; and
-  the check script's tree pin is the tree the shipped scrubbed patch
-  produces on the v0.23.2 base).
-  The v1.0.0 kit derives its
-  check-script contract directly from this copy's fix rounds 1-4.
-- `tests/test_check_g2c_run_alerts_v100.py`: stdlib-unittest coverage for
-  the v1.0.0 check script, driving the real bash script against throwaway
-  fixture trees: static pass/fail, the ordering check (good stub,
-  def-identical but call-swapped bad stub), the 40-hex tree override guard
-  including a valid tree that differs from the pin, non-git root, dirty
-  tracked tree, a write-nothing snapshot assertion and the full fail-closed
-  `G2C_PRE_RESTART_LINES` matrix
-  (bad shapes never scan the log), plus the after-pre pass, the at-pre
-  miss, the missing-log refusal and the env-line overrides; fix round 2
-  added the argument-misorder usage checks and the route-body-search bound
-  at the next column-0 def; fix round 3 added the same class-level
-  bash/Windows skip guards `tests/test_set_wait_timeout.py` uses so the
-  windows CI legs skip the suite instead of spawning a bare `bash`; fix
-  round 4 updated the suite's literal mirrors to the neutral
-  alpha/beta/gamma profile names so the runtime override cases prove the
-  check script's neutral shipped defaults are overridable:
-  18 cases.
+- `hermes-kit/v1.0.0/`: the G2C run-alerts kit (run-approvals page and
+  run-alerts emitter) ported onto the pinned Hermes v1.0.0 base
+  (`2e0157dd9307`). One squashed 19-file patch (14 modified, 5 added),
+  patch sha256
+  `36afbfead35dd0e2f709cc506914fe5c77b7ba82577be34244f3f6fb58e201aa`, with
+  a check script (`check-g2c-run-alerts-v1.0.0.sh`) and a kit README that
+  records the base and source pins, the conflict resolutions and the
+  test-parity evidence.
+- `hermes-kit/v0.23.2/`: the previously accepted kit for the v0.23.2 base
+  is kept as a reference copy (patch sha256
+  `cd680f5ddbbf6c9868c8e5a46b28491a26f5da2daae62aa6bfd3c5fafc81bdd4`).
+- `tests/test_check_g2c_run_alerts_v100.py`: 18 stdlib-unittest cases for
+  the v1.0.0 check script, with Windows skip guards.
 
 Security and CI:
 
+- `.github/workflows/sast.yml`: the Semgrep scan skips the `hermes-kit`
+  patch files with `--exclude 'hermes-kit/**/*.patch'`. They are data
+  (diffs applied to another repository), not executed code. Semgrep's
+  default ignore list stays in effect.
 - CodeQL `py/overly-permissive-file`: all nine open alerts on main point
   at test-only chmod fixtures that deliberately make a fixture world- or
   group-readable to prove production code refuses it. They stay open as
@@ -131,15 +87,19 @@ Security and CI:
   recipe and the pyproject classifier are unchanged); CI just no
   longer exercises it.
 - `.github/workflows/scorecard.yml`: the two `ossf/scorecard-action`
-  pins are temporarily downgraded to v2.5.0
-  (`fa7117db83c52d787ae5a89f350999701505d78e`) because the v2.6.0 GHCR
-  image manifests return 404 MANIFEST_UNKNOWN
-  (ossf/scorecard-action#1752); the publish job, the pull_request job
-  and the weekly schedule keep their shape, and the pins return to
-  `23f22cd43608bae7a1f1fa2603d7314dee9538a5` (v2.6.0) as soon as
-  upstream republishes a pullable v2.6.0 image.
+  pins were held at v2.5.0
+  (`fa7117db83c52d787ae5a89f350999701505d78e`) while the v2.6.0 GHCR
+  image manifests returned 404 MANIFEST_UNKNOWN
+  (ossf/scorecard-action#1752); Dependabot restored them to
+  `23f22cd43608bae7a1f1fa2603d7314dee9538a5` (v2.6.0) on 2026-12-01. The
+  publish job, the pull_request job and the weekly schedule keep their
+  shape.
 
 Docs:
+
+- Version strings bumped from `0.1.0` to `0.2.0`: `g2h.py` (`VERSION`),
+  `pyproject.toml` and the architecture diagram (draw.io source and SVG
+  preview). The GitHub release badge follows the latest release.
 
 - README promotion pass: a pitch paragraph, an extended badge row with a
   release v0.1.0 badge, "Architecture" retitled
@@ -348,13 +308,15 @@ Changed:
   posts a PR review comment (Octokit pulls API, GITLEAKS_ENABLE_COMMENTS
   defaults true) when a pull_request scan finds a leak.
 
-## 0.2.0 (run-approvals chat alert sender, three-OS, hardening)
+## 0.2.0 (historical heading, shipped inside 0.1.0: run-approvals chat alert sender, three-OS, hardening)
 
-Historical note: the 0.2.0 section and the original 0.1.0 contract
+Historical note: this 0.2.0 section and the original 0.1.0 contract
 section below predate this repository's git tagging and were never
-separate GitHub releases; 0.2.0 was only ever a version heading in this
-changelog and in pyproject metadata. The first public GitHub release is
-`0.1.0 - 2026-11-23` above (tag v0.1.0), which covers the current tree.
+separate releases. The earlier 0.2.0 was only a version heading in this
+changelog and in pyproject metadata; its content shipped inside
+`0.1.0 - 2026-11-23` (tag v0.1.0). The dated release entries are
+`0.1.0 - 2026-11-23` and `v0.2.0 - 2026-12-09` above; each tag covers the
+tree at its own commit.
 
 Added:
 
