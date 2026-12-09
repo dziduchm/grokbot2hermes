@@ -73,8 +73,10 @@ jobs:
       - name: Semgrep scan (community rules, any finding fails)
         # Telemetry off: the runner carries no semgrep app token and this
         # workflow shares nothing with semgrep.dev.
+        # Skips only the hermes-kit patch files: they are data, not executed code.
         run: |
-          semgrep scan --config p/default --error --metrics=off
+          semgrep scan --config p/default --error --metrics=off \
+              --exclude 'hermes-kit/**/*.patch'
       - name: pip-audit (any known advisory in the audited set fails)
         # The audited set is the full hash-locked closure pip installs
         # from requirements-repo.txt. Eight known advisories sit inside
