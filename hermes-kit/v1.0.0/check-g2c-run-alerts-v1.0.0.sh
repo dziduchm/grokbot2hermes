@@ -15,13 +15,14 @@
 # guarded by a clean-tree requirement (tracked changes fail closed).
 #
 # Pins (port branch local/g2c-run-alerts-on-v1.0.0 in the porting scratch
-# clone, port fix rounds 2-4 of 2026-12-09: rounds 2 and 4 scrubbed the
-# operator and review-identity literals out of the port sources and round 2
-# also genericised a kit-added ftp fixture domain; head and tree moved with
-# every scrub):
+# clone, port fix rounds 2-4 of 2026-12-09 plus the follow-up commit that
+# dropped the one unused noqa: E501 directive ruff flagged (RUF100); earlier
+# rounds scrubbed the operator and review-identity literals out of the port
+# sources and round 2 also genericised a kit-added ftp fixture domain; head
+# and tree moved with every scrub):
 #   base        2e0157dd930767521e3f9ed1a7f61a7b59a0576d  (Hermes v1.0.0)
-#   port head   c1939e45b0032f449b2a18ee194f66f0df4474b5
-#   port tree   21913553a070f39fb71374dc32cfffa174869575
+#   port head   ca257a2043336185d589c1251c3b0a5ed4fe1007
+#   port tree   5af6ead83fe4ed76904c5c636a957c26494ea2c9
 #
 # G2C_EXPECTED_TREE (optional): temporary override of the tree pin, for
 # fake-tree unit tests only. It must be exactly 40 lowercase hex characters
@@ -32,8 +33,13 @@
 # line in the agent log, only for lines written after the last restart.
 # G2C_PRE_RESTART_LINES (the agent.log line count captured before the
 # restart) is REQUIRED to be a positive integer of at most 15 characters
-# (max accepted 999999999999999): unset, empty, non-integer, zero, any
-# leading-zero form (00, 012, 08, 09) or any value of 16 or more characters
+# (max accepted 999999999999999) AFTER the value is trimmed of leading and
+# trailing blanks (space and tab only: macOS wc -l pads its count with
+# leading spaces, so the padded form is tolerated and the trimmed count is
+# what validates, what the arithmetic uses and what the tail starts from;
+# the FAIL line always reports the ORIGINAL value). After trimming, unset,
+# empty or blank-only, non-integer, zero, any leading-zero form (00, 012,
+# 08, 09), interior whitespace or any value of 16 or more characters
 # makes this mode FAIL CLOSED (a clear FAIL line, exit non-zero) WITHOUT
 # scanning the log. Rationale (carried from the v0.23.2 script's review
 # rounds): leading-zero forms pass a digits-only check but are octal/error
@@ -106,7 +112,7 @@ need_grep() {
 }
 
 # 1. Exact tree identity.
-expected_tree="${G2C_EXPECTED_TREE:-21913553a070f39fb71374dc32cfffa174869575}"
+expected_tree="${G2C_EXPECTED_TREE:-5af6ead83fe4ed76904c5c636a957c26494ea2c9}"
 if [ "${#expected_tree}" -eq 40 ] && [ -z "$(printf '%s' "$expected_tree" | tr -d '0123456789abcdef')" ]; then
     tree_now=$(git -C "$root" rev-parse 'HEAD^{tree}' 2>/dev/null)
     if [ "$tree_now" = "$expected_tree" ]; then
@@ -262,8 +268,34 @@ if [ "$runtime" -eq 1 ]; then
     agent_log="${G2C_AGENT_LOG:-$HOME/.hermes/logs/agent.log}"
     emitter_line=$(printf 'run-alerts emitter started: profiles=%s interval=%ss ledger=%s' \
         "$profiles" "$interval" "$ledger")
+    # Trim leading and trailing blanks (space and tab only) BEFORE the value
+    # guard: macOS wc -l pads its count with leading spaces, so the captured
+    # value can arrive padded ("   wc -l output"). The trim is a
+    # per-character loop over exactly the two blank characters (bash 3.2
+    # safe, no external tools) and never removes anything else: any other
+    # byte (a carriage return, interior whitespace like "68 52") is left in
+    # place and still fails the digit-only case guard below. The TRIMMED
+    # count is what validates, what the arithmetic uses and what the tail
+    # starts from; the FAIL lines always report the ORIGINAL value.
     pre="${G2C_PRE_RESTART_LINES:-}"
-    case "$pre" in
+    sp=" "
+    tab=$(printf '\t')
+    pre_trim="$pre"
+    while [ -n "$pre_trim" ]; do
+        first="${pre_trim%"${pre_trim#?}"}"
+        if [ "$first" != "$sp" ] && [ "$first" != "$tab" ]; then
+            break
+        fi
+        pre_trim="${pre_trim#?}"
+    done
+    while [ -n "$pre_trim" ]; do
+        last="${pre_trim#"${pre_trim%?}"}"
+        if [ "$last" != "$sp" ] && [ "$last" != "$tab" ]; then
+            break
+        fi
+        pre_trim="${pre_trim%?}"
+    done
+    case "$pre_trim" in
         ''|*[!0-9]*|0|0[0-9]*|????????????????*)
             echo "FAIL: G2C_PRE_RESTART_LINES must be a positive integer (the pre-restart agent.log line count); got: ${pre:-<unset>}; NOT scanning the log (fail closed)"
             err=1
@@ -272,11 +304,11 @@ if [ "$runtime" -eq 1 ]; then
             if [ ! -f "$agent_log" ]; then
                 echo "MISSING: $agent_log not found (emitter start lines NEVER appear in gateway.log; check agent.log)"
                 err=1
-            elif tail -n +"$((pre + 1))" -- "$agent_log" | grep -qF -- "$emitter_line" 2>/dev/null; then
-                echo "OK: exact emitter line in agent.log after the restart (lines beyond $pre)"
+            elif tail -n +"$((pre_trim + 1))" -- "$agent_log" | grep -qF -- "$emitter_line" 2>/dev/null; then
+                echo "OK: exact emitter line in agent.log after the restart (lines beyond $pre_trim)"
                 echo "OK: expected emitter line was: $emitter_line"
             else
-                echo "MISSING: exact emitter line after the restart (lines beyond $pre): STOP and investigate"
+                echo "MISSING: exact emitter line after the restart (lines beyond $pre_trim): STOP and investigate"
                 err=1
             fi
             ;;

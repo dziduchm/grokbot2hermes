@@ -3,7 +3,7 @@
 Format: Keep a Changelog, adapted (this project does not make versioned
 releases to package indexes; versions track the documented contracts).
 
-## v0.2.0 - 2026-12-09
+## v0.2.0 - 2026-12-10
 
 Hermes kit:
 
@@ -11,14 +11,28 @@ Hermes kit:
   run-alerts emitter) ported onto the pinned Hermes v1.0.0 base
   (`2e0157dd9307`). One squashed 19-file patch (14 modified, 5 added),
   patch sha256
-  `36afbfead35dd0e2f709cc506914fe5c77b7ba82577be34244f3f6fb58e201aa`, with
+  `f443509c99439f1917da20274e38fb140abb687766a5813ff3c0139148cf2e3a`, with
   a check script (`check-g2c-run-alerts-v1.0.0.sh`) and a kit README that
   records the base and source pins, the conflict resolutions and the
   test-parity evidence.
+- `hermes-kit/v1.0.0/check-g2c-run-alerts-v1.0.0.sh`: the fail-closed
+  `G2C_PRE_RESTART_LINES` runtime check now trims leading and trailing
+  spaces and tabs from the value before validating it (macOS `wc -l`
+  pads its count with spaces); values still invalid after trimming
+  (interior whitespace, blank-only, zero, leading-zero forms, 16 or
+  more characters) still fail closed and the FAIL line keeps the
+  original value. The kit README shows the padded-capture form
+  `count=$(wc -l < file | tr -d ' ')`, and three new padded-count
+  cases bring the suite to 21 tests.
+- The v1.0.0 patch drops the one unused `# noqa: E501` directive from
+  `hermes_cli/web_routers/run_alerts_emitter.py` (the project ruff
+  config enables `RUF100` and does not select `E501`), so Hermes's
+  lefthook ruff pre-commit passes; the patch was regenerated and the
+  sha256 above is the re-pinned value.
 - `hermes-kit/v0.23.2/`: the previously accepted kit for the v0.23.2 base
   is kept as a reference copy (patch sha256
   `cd680f5ddbbf6c9868c8e5a46b28491a26f5da2daae62aa6bfd3c5fafc81bdd4`).
-- `tests/test_check_g2c_run_alerts_v100.py`: 18 stdlib-unittest cases for
+- `tests/test_check_g2c_run_alerts_v100.py`: 21 stdlib-unittest cases for
   the v1.0.0 check script, with Windows skip guards.
 
 Security and CI:
@@ -315,7 +329,7 @@ section below predate this repository's git tagging and were never
 separate releases. The earlier 0.2.0 was only a version heading in this
 changelog and in pyproject metadata; its content shipped inside
 `0.1.0 - 2026-11-23` (tag v0.1.0). The dated release entries are
-`0.1.0 - 2026-11-23` and `v0.2.0 - 2026-12-09` above; each tag covers the
+`0.1.0 - 2026-11-23` and `v0.2.0 - 2026-12-10` above; each tag covers the
 tree at its own commit.
 
 Added:

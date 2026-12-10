@@ -565,7 +565,7 @@ index 6f2f902fc8..16defbedc2 100644
          return
 diff --git a/hermes_cli/web_routers/run_alerts_emitter.py b/hermes_cli/web_routers/run_alerts_emitter.py
 new file mode 100644
-index 0000000000..6f2a73a06e
+index 0000000000..3f6368d3e1
 --- /dev/null
 +++ b/hermes_cli/web_routers/run_alerts_emitter.py
 @@ -0,0 +1,872 @@
@@ -1290,7 +1290,7 @@ index 0000000000..6f2a73a06e
 +        return None
 +    try:
 +        config = load_config(
-+            public_fallback=str(getattr(getattr(app, "state", None), "listener_public_url", "") or ""))  # noqa: E501
++            public_fallback=str(getattr(getattr(app, "state", None), "listener_public_url", "") or ""))
 +    except Exception as exc:  # a broken config source must never crash webapp startup
 +        _log.warning("run-alerts emitter: config read refused, emitter off: %s",
 +                     type(exc).__name__)
