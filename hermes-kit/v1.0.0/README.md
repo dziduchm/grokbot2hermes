@@ -212,16 +212,18 @@ own `.venv` is a stale 3.13 dev venv and was NOT used; the brief's original
 installs were banned; see `interpreter-note.md` in the run folder). Env for
 all runs: `PYTHONDONTWRITEBYTECODE=1`, `PYTHONPATH=<tree under test>`,
 `-p no:cacheprovider`, cwd = the tested tree. The fix-round-4 suite logs
-each carry an `env-record:` header that captures the process environment:
-0 `HERMES_*` variables, under a clean `env -i` shell with `PATH` and
-`HOME` set. For comparison the unmodified inherited live-session
-environment of this round's work shell carried 40 `HERMES_*` variables
-and the same combined run stayed green under it too
-(`fix4-inherited-env.log`: `162 passed, 2 skipped in 8.19s`, rc=0) - a
-live-session environment differs from session to session, so the
-clean-environment runs with their recorded headers remain the acceptance
-gate, and no run above reads or writes anything outside its tree's
-pytest tmp dirs.
+all but `fix4-suite-port-senderpath.log` carry an `env-record:` header that states the
+by-construction count: 0 `HERMES_*` variables, under a clean `env -i` shell with
+`PATH` and `HOME` set. `fix4-inherited-env.log` lists 40 `HERMES_*` variable
+names only; it is not evidence of a separate inherited-environment run,
+so the clean-environment runs with their recorded headers remain the
+acceptance gate. The tests write under TMPDIR, in pytest tmp dirs and in
+plain `mkdtemp` homes that the tests remove before exit. The one write
+outside TMPDIR is the gateway adapter-guard cache:
+`.pytest-cache/gw-adapter-guard-<fingerprint>` and its lock file, left in the
+tested tree because that tree's `tests/gateway/conftest.py` keys the cache
+on the working directory (git-ignored there). HOME is the real home in
+those runs and is guarded by the test-tree home-IO guard.
 
 - G2C six suites (emitter, run-approvals page, run control digest,
   dashboard password login, local viewer events turn, launchd refresh

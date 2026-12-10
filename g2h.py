@@ -34,7 +34,7 @@ from typing import NoReturn
 
 import g2h_ui
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 USER_AGENT = "g2h/%s (grokbot2hermes)" % VERSION
 
 # Exit codes: the single source of truth, mirrored in README.md.
