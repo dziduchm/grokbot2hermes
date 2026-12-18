@@ -301,6 +301,15 @@ defanged before it reaches chat), a suppression budget on the emitter side
 (one summary record per window, no storms), and it all rides the tailnet's
 Tailscale Serve origin, never the public internet.
 
+### Related project
+
+[hermes-onthefly](https://github.com/dziduchm/hermes-onthefly) is a
+standalone, hooks-only Hermes plugin, Python standard library only, that
+alerts a configured ntfy server when an agent wants an approval decision
+or asks a clarify question, and again when it settles. In its optional
+JSONL ledger mode it writes the same alert ledger that the sender above
+reads.
+
 ## Run the tests
 
 The suite runs the real client as a subprocess against an in-process mock
